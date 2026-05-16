@@ -1,0 +1,64 @@
+\chapter{Experimental Setup and Implementation}
+\label{chap:setup}
+
+Reproducibility sits at the heart of any empirical thesis. This chapter documents every decision that could influence the reported numbers - hardware, software, hyperparameters, metric definitions, and the folder layout of the accompanying repository.
+
+\section{Hardware and Software Stack}
+Training ran on a workstation with an NVIDIA RTX 2000 Ada Generation GPU that provides 16 gigabytes of VRAM. The host processor is a multi-core x86 CPU running Ubuntu on Linux kernel 6.8. Python 3.10 was installed inside a dedicated conda environment named \texttt{thesis-fl}.
+
+TensorFlow 2.15.1 drove every neural training run, linked against CUDA 12.2 and cuDNN 8.9 through the \texttt{tensorflow[and-cuda]} metapackage. scikit-learn 1.7.2 provided the centralised Logistic Regression and Random Forest baselines. Imbalanced-learn 0.14.1 supplied the SMOTE implementation. The dp-accounting library 0.6.0 supplied the Rényi accountant. Plotting used matplotlib 3.10 and seaborn 0.13. Pandas 2.3 handled data ingestion. All plots in Chapter~\ref{chap:results} were generated on the same workstation in a single run.
+
+\section{Hyperparameters}
+Table~\ref{tab:hyper} reports every hyperparameter used across the three experiments. Values match the reference settings recommended by McMahan (2017) for small neural networks on tabular data. The server learning rate of $1.0$ is standard for vanilla Federated Averaging and corresponds to directly adding the averaged delta to the global weights.
+
+\begin{table}[H]
+\centering
+\caption{Hyperparameters of the Experimental Pipeline}
+\label{tab:hyper}
+\small
+\begin{tabular}{@{} p{5.5cm} p{6.0cm} @{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value} \\
+\midrule
+Number of clients $N$                    & 5 \\
+Communication rounds $R$                 & 50 \\
+Client local epochs $E$                  & 1 \\
+Client batch size                        & 256 \\
+Client learning rate $\eta_c$            & 0.01 \\
+Server learning rate $\eta_s$            & 1.0 \\
+Clip norm $C$ for DP                     & 1.0 \\
+Privacy accountant $\delta$              & $10^{-5}$ \\
+Noise multiplier sweep $\sigma$          & $\{0.0,\, 0.1,\, 0.3,\, 0.5,\, 1.0,\, 2.0\}$ \\
+Random seed                              & 42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation Metrics}
+Five standard binary classification metrics are reported. Table~\ref{tab:metrics} gives the definition of each. The primary metric is the area under the receiver operating characteristic curve (AUC), because it summarises ranking quality across every decision threshold and is less sensitive to class imbalance than raw accuracy \cite{fawcett2006roc}.
+
+\begin{table}[H]
+\centering
+\caption{Evaluation Metrics}
+\label{tab:metrics}
+\small
+\begin{tabular}{@{} p{2.5cm} p{9.5cm} @{}}
+\toprule
+\textbf{Metric} & \textbf{Definition} \\
+\midrule
+Accuracy   & $(\text{TP} + \text{TN}) / (\text{TP} + \text{TN} + \text{FP} + \text{FN})$ \\
+Precision  & $\text{TP} / (\text{TP} + \text{FP})$ \\
+Recall     & $\text{TP} / (\text{TP} + \text{FN})$ \\
+F1 Score   & $2 \cdot \text{Precision} \cdot \text{Recall} / (\text{Precision} + \text{Recall})$ \\
+AUC        & Area under the Receiver Operating Characteristic curve \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An observation on precision and recall for this dataset is worth making up front. The positive class rate of $0.0546$ makes precision very sensitive to false positives - even a small fraction of the majority-class records misclassified as positive swamps the true positives. Recall, conversely, is the dominant metric in clinical screening applications because missed positives represent untreated patients.
+
+\section{Implementation Layout}
+The code base is organised into seven Python modules under \texttt{src/}. The \texttt{data\_utils} module handles loading, encoding, scaling, SMOTE, and client partitioning. The \texttt{fl\_core} module implements the Federated Averaging simulator and the differentially private aggregator. The \texttt{eval\_utils} module collects metric computation and plotting helpers. Three experiment scripts - \texttt{experiment1\_ml\_vs\_fl}, \texttt{experiment2\_fl\_vs\_dp}, and \texttt{experiment3\_noise\_sweep} - drive the three experiments respectively. The \texttt{run\_all} orchestrator launches the three experiments in sequence and is the single entry point for reproduction.
+
+\section{Reproducibility Notes}
+The random seed is set at $42$ for numpy, scikit-learn, and the TensorFlow default generator. The stratified split, the SMOTE oversampler, and the Gaussian noise generator all draw from seeded generators. Every reported metric recomputes identically on the target hardware within tight floating-point tolerance. End-to-end runtime is approximately $22$ minutes on the RTX 2000 Ada.

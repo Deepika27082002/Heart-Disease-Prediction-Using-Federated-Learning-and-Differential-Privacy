@@ -1,0 +1,177 @@
+2026-04-20 14:58:55.907316: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-04-20 14:58:55.944406: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-04-20 14:58:55.944475: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-04-20 14:58:55.945568: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-04-20 14:58:55.951108: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-04-20 14:58:56.614819: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+2026-04-20 14:58:57.254152: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-04-20 14:58:57.290186: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-04-20 14:58:57.292101: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+
+############ EXPERIMENT 1: ML vs FL ############
+Train: (372138, 121)  Test: (49205, 121)  pos-rate(test)=0.0546
+
+[1/3] Logistic Regression
+2026-04-20 15:00:04.187584: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-04-20 15:00:04.190162: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-04-20 15:00:04.192119: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-04-20 15:00:04.305171: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-04-20 15:00:04.306531: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-04-20 15:00:04.307617: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:901] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+2026-04-20 15:00:04.308630: I tensorflow/core/common_runtime/gpu/gpu_device.cc:1929] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 13852 MB memory:  -> device: 0, name: NVIDIA RTX 2000 Ada Generation, pci bus id: 0000:01:00.0, compute capability: 8.9
+2026-04-20 15:00:06.035212: I external/local_xla/xla/service/service.cc:168] XLA service 0x7379788999d0 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+2026-04-20 15:00:06.035308: I external/local_xla/xla/service/service.cc:176]   StreamExecutor device (0): NVIDIA RTX 2000 Ada Generation, Compute Capability 8.9
+2026-04-20 15:00:06.055265: I external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:454] Loaded cuDNN version 8904
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1776682806.177921   65357 device_compiler.h:186] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.
+[2/3] Random Forest
+[3/3] Federated Learning — 5 clients × 50 rounds
+  round   1  loss=0.5888  acc=0.6855
+  round   5  loss=0.4220  acc=0.8045
+  round  10  loss=0.4032  acc=0.8142
+  round  15  loss=0.3936  acc=0.8193
+  round  20  loss=0.3863  acc=0.8236
+  round  25  loss=0.3799  acc=0.8278
+  round  30  loss=0.3739  acc=0.8320
+  round  35  loss=0.3681  acc=0.8357
+  round  40  loss=0.3622  acc=0.8391
+  round  45  loss=0.3561  acc=0.8429
+  round  50  loss=0.3498  acc=0.8469
+
+Metric table:
+                     accuracy  precision  recall      f1     auc
+LogisticRegression    0.8258     0.2042  0.7559  0.3216  0.8798
+RandomForest          0.9480     0.5558  0.2371  0.3324  0.8740
+FederatedLearning     0.8371     0.2114  0.7261  0.3274  0.8711
+
+Artifacts saved in /home/tnl3kor/deepika-thesis/tasks/results/exp1_ml_vs_fl
+
+############ EXPERIMENT 2: FL vs FL+DP ############
+[1/2] FL (no DP)
+  round   1  loss=0.5806  acc=0.6989
+  round   5  loss=0.4154  acc=0.8049
+  round  10  loss=0.3995  acc=0.8143
+  round  15  loss=0.3904  acc=0.8204
+  round  20  loss=0.3833  acc=0.8251
+  round  25  loss=0.3769  acc=0.8295
+  round  30  loss=0.3708  acc=0.8336
+  round  35  loss=0.3648  acc=0.8375
+  round  40  loss=0.3588  acc=0.8414
+  round  45  loss=0.3527  acc=0.8453
+  round  50  loss=0.3465  acc=0.8495
+[2/2] FL + DP  (Gaussian σ=0.5)
+  round   1  loss=0.5710  acc=0.7033  (DP σ=0.5)
+  round   5  loss=0.5320  acc=0.7535  (DP σ=0.5)
+  round  10  loss=0.5101  acc=0.7545  (DP σ=0.5)
+  round  15  loss=0.5328  acc=0.7512  (DP σ=0.5)
+  round  20  loss=0.5046  acc=0.7588  (DP σ=0.5)
+  round  25  loss=0.5444  acc=0.7426  (DP σ=0.5)
+  round  30  loss=0.5920  acc=0.7411  (DP σ=0.5)
+  round  35  loss=0.6081  acc=0.7352  (DP σ=0.5)
+  round  40  loss=0.5607  acc=0.7421  (DP σ=0.5)
+  round  45  loss=0.6194  acc=0.7243  (DP σ=0.5)
+  round  50  loss=0.6000  acc=0.7364  (DP σ=0.5)
+
+                  accuracy  precision  recall      f1     auc
+FL_no_DP           0.8316     0.2043  0.7198  0.3183  0.8703
+FL_DP_sigma_0.5    0.5802     0.0734  0.5754  0.1302  0.5996
+
+Artifacts saved in /home/tnl3kor/deepika-thesis/tasks/results/exp2_fl_vs_dp
+
+############ EXPERIMENT 3: Noise sweep ############
+
+=== σ = 0.0 ===
+  round   1  loss=0.5747  acc=0.7029
+  round   5  loss=0.4145  acc=0.8070
+  round  10  loss=0.3971  acc=0.8156
+  round  15  loss=0.3879  acc=0.8211
+  round  20  loss=0.3806  acc=0.8261
+  round  25  loss=0.3741  acc=0.8308
+  round  30  loss=0.3678  acc=0.8351
+  round  35  loss=0.3616  acc=0.8394
+  round  40  loss=0.3553  acc=0.8434
+  round  45  loss=0.3488  acc=0.8478
+  round  50  loss=0.3423  acc=0.8519
+  accuracy=0.8369  auc=0.8685  ε=inf
+
+=== σ = 0.1 ===
+  round   1  loss=0.6120  acc=0.6566  (DP σ=0.1)
+  round   5  loss=0.4260  acc=0.8002  (DP σ=0.1)
+  round  10  loss=0.4121  acc=0.8077  (DP σ=0.1)
+  round  15  loss=0.4045  acc=0.8112  (DP σ=0.1)
+  round  20  loss=0.3969  acc=0.8163  (DP σ=0.1)
+  round  25  loss=0.3949  acc=0.8171  (DP σ=0.1)
+  round  30  loss=0.3937  acc=0.8170  (DP σ=0.1)
+  round  35  loss=0.3936  acc=0.8168  (DP σ=0.1)
+  round  40  loss=0.3941  acc=0.8175  (DP σ=0.1)
+  round  45  loss=0.3926  acc=0.8185  (DP σ=0.1)
+  round  50  loss=0.3914  acc=0.8183  (DP σ=0.1)
+  accuracy=0.8137  auc=0.8661  ε=2861.778
+
+=== σ = 0.3 ===
+  round   1  loss=0.5670  acc=0.6993  (DP σ=0.3)
+  round   5  loss=0.4739  acc=0.7734  (DP σ=0.3)
+  round  10  loss=0.4655  acc=0.7794  (DP σ=0.3)
+  round  15  loss=0.4654  acc=0.7757  (DP σ=0.3)
+  round  20  loss=0.4591  acc=0.7803  (DP σ=0.3)
+  round  25  loss=0.4487  acc=0.7858  (DP σ=0.3)
+  round  30  loss=0.4608  acc=0.7825  (DP σ=0.3)
+  round  35  loss=0.4534  acc=0.7863  (DP σ=0.3)
+  round  40  loss=0.4533  acc=0.7866  (DP σ=0.3)
+  round  45  loss=0.4564  acc=0.7844  (DP σ=0.3)
+  round  50  loss=0.4590  acc=0.7845  (DP σ=0.3)
+  accuracy=0.5753  auc=0.7646  ε=388.195
+
+=== σ = 0.5 ===
+  round   1  loss=0.5694  acc=0.7037  (DP σ=0.5)
+  round   5  loss=0.5384  acc=0.7528  (DP σ=0.5)
+  round  10  loss=0.5086  acc=0.7570  (DP σ=0.5)
+  round  15  loss=0.5098  acc=0.7669  (DP σ=0.5)
+  round  20  loss=0.5053  acc=0.7618  (DP σ=0.5)
+  round  25  loss=0.5650  acc=0.7369  (DP σ=0.5)
+  round  30  loss=0.5829  acc=0.7393  (DP σ=0.5)
+  round  35  loss=0.6193  acc=0.7306  (DP σ=0.5)
+  round  40  loss=0.5662  acc=0.7396  (DP σ=0.5)
+  round  45  loss=0.6132  acc=0.7345  (DP σ=0.5)
+  round  50  loss=0.5739  acc=0.7448  (DP σ=0.5)
+  accuracy=0.5409  auc=0.3558  ε=166.036
+
+=== σ = 1.0 ===
+  round   1  loss=0.6078  acc=0.6666  (DP σ=1.0)
+  round   5  loss=0.8061  acc=0.6909  (DP σ=1.0)
+  round  10  loss=0.8429  acc=0.6709  (DP σ=1.0)
+  round  15  loss=1.0811  acc=0.6675  (DP σ=1.0)
+  round  20  loss=1.0062  acc=0.6631  (DP σ=1.0)
+  round  25  loss=1.1085  acc=0.6516  (DP σ=1.0)
+  round  30  loss=1.1705  acc=0.6604  (DP σ=1.0)
+  round  35  loss=1.1848  acc=0.6522  (DP σ=1.0)
+  round  40  loss=1.1139  acc=0.6442  (DP σ=1.0)
+  round  45  loss=1.2250  acc=0.6421  (DP σ=1.0)
+  round  50  loss=1.1137  acc=0.6289  (DP σ=1.0)
+  accuracy=0.5774  auc=0.4890  ε=57.302
+
+=== σ = 2.0 ===
+  round   1  loss=0.5801  acc=0.6931  (DP σ=2.0)
+  round   5  loss=4.4100  acc=0.6247  (DP σ=2.0)
+  round  10  loss=6.4130  acc=0.6009  (DP σ=2.0)
+  round  15  loss=7.4590  acc=0.6194  (DP σ=2.0)
+  round  20  loss=9.5648  acc=0.6317  (DP σ=2.0)
+  round  25  loss=11.8834  acc=0.6195  (DP σ=2.0)
+  round  30  loss=13.7165  acc=0.6106  (DP σ=2.0)
+  round  35  loss=15.6742  acc=0.6041  (DP σ=2.0)
+  round  40  loss=14.1559  acc=0.5982  (DP σ=2.0)
+  round  45  loss=14.5073  acc=0.6044  (DP σ=2.0)
+  round  50  loss=13.8866  acc=0.5823  (DP σ=2.0)
+  accuracy=0.4037  auc=0.4376  ε=22.020
+
+Artifacts saved in /home/tnl3kor/deepika-thesis/tasks/results/exp3_noise_sweep
+ sigma   epsilon  accuracy  precision  recall     f1    auc
+   0.0       inf    0.8369     0.2085  0.7101 0.3223 0.8685
+   0.1 2861.7783    0.8137     0.1908  0.7436 0.3036 0.8661
+   0.3  388.1946    0.5753     0.0959  0.8039 0.1713 0.7646
+   0.5  166.0355    0.5409     0.0341  0.2713 0.0606 0.3558
+   1.0   57.3017    0.5774     0.0538  0.4064 0.0951 0.4890
+   2.0   22.0199    0.4037     0.0445  0.4846 0.0815 0.4376
+
+All experiments done. See tasks/results/

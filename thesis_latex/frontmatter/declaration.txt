@@ -1,0 +1,31 @@
+\thispagestyle{empty}
+\noindent
+\begin{minipage}[t]{2.3cm}
+\vspace{0pt}
+\includegraphics[width=2.0cm]{nit_logo_large.png}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{\dimexpr\textwidth-2.5cm\relax}
+\vspace{0pt}
+\begin{center}
+{\large\bfseries NATIONAL INSTITUTE OF TECHNOLOGY\par}
+{\large\bfseries JAMSHEDPUR\par}
+\vspace{0.3cm}
+{\large\bfseries CANDIDATE'S DECLARATION\par}
+\end{center}
+\end{minipage}
+\addcontentsline{toc}{chapter}{Candidate's Declaration}
+
+\vspace{0.9cm}
+
+I declare that the work presented in this dissertation entitled ``\textbf{Privacy Preserving Federated Learning for Heart Disease Prediction Using Differential Privacy}'' submitted to the Department of Computer Science \& Engineering, National Institute of Technology, Jamshedpur (India) - 831014 for the award of \textbf{Master of Technology} Degree in Data Science, is my original work. I neither have plagiarized any part of the dissertation nor submitted the same work for the award of any other Degree anywhere. In case this undertaking is found incorrect, the degree shall be withdrawn unconditionally.
+
+\vspace{3cm}
+
+\noindent
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r}
+\textbf{NIT Jamshedpur}         & (\textbf{DEEPIKA YADAV}) \\[0.2cm]
+Date -                                   & (2024PGCSDS04) \\
+\end{tabular*}
+
+\clearpage

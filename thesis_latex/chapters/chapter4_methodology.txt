@@ -1,0 +1,145 @@
+\chapter{Methodology}
+\label{chap:methodology}
+
+The methodology comprises four pieces - the dataset, the preprocessing pipeline, the training algorithms, and the privacy accountant. A transparent implementation of each piece matters more than algorithmic novelty here. The point of \thiswork{} is to provide an honest baseline that other researchers can extend rather than yet another algorithmic variation whose effect is hard to attribute.
+
+\section{Dataset}
+The heart disease dataset used in \thiswork{} is a publicly released tabular corpus of self-reported health indicators \cite{cdc2022brfss} that covers participants across every state and several territories of the United States. The public file contains \num{246022} records after deletion of rows with any missing predictor. Each record carries 39 predictors that span demographics, anthropometry, lifestyle, general health, chronic conditions, and functional limitations. The binary target \texttt{HadHeartAttack} marks whether the respondent ever suffered a heart attack as self-reported in the structured interview.
+
+Figure~\ref{fig:classdist} reports the class distribution. A strong imbalance is evident - the positive class accounts for only $5.46\%$ of the records. That ratio is typical of population-level screening cohorts and must be addressed explicitly at training time.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{class_dist.png}
+\caption{Class distribution of the target variable \texttt{HadHeartAttack} in the heart disease dataset. Positive rate equals $0.0546$.}
+\label{fig:classdist}
+\end{figure}
+
+Table~\ref{tab:features} groups the predictors by conceptual category. A seasoned clinical reader will recognise the Framingham risk factors inside the Lifestyle and Chronic Conditions groups, alongside newer contributors such as sleep duration and self-reported general health.
+
+\begin{table}[H]
+\centering
+\caption{Feature Groups in the Heart Disease Dataset Used Here}
+\label{tab:features}
+\small
+\begin{tabular}{@{} p{3.5cm} p{9.0cm} @{}}
+\toprule
+\textbf{Feature Group} & \textbf{Representative Variables} \\
+\midrule
+Demographics            & Sex, AgeCategory, State, RaceEthnicityCategory \\
+Anthropometry           & BMI, HeightInMeters, WeightInKilograms \\
+Lifestyle               & SmokerStatus, AlcoholDrinkers, PhysicalActivities, SleepHours \\
+General Health          & GeneralHealth, PhysicalHealthDays, MentalHealthDays \\
+Chronic Conditions      & HadAngina, HadStroke, HadAsthma, HadDiabetes, HadArthritis \\
+Functional Limitations  & DifficultyWalking, DifficultyConcentrating, DifficultyErrands \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preprocessing Pipeline}
+Figure~\ref{fig:prepipe} summarises the six-stage preprocessing flow. Categorical predictors pass through one-hot encoding with the \texttt{pandas.get\_dummies} helper set to \texttt{drop\_first=True}; numerical predictors are preserved. The resulting feature matrix has \num{121} columns of 32-bit floating-point numbers. Stratified random splitting, seeded at $42$, produces a training partition of $80\%$ and a held-out test partition of $20\%$. The held-out test partition preserves the natural class ratio.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{preprocessing_pipeline.png}
+\caption{Six-stage data preprocessing pipeline that converts the raw CSV into a balanced feature matrix ready for training.}
+\label{fig:prepipe}
+\end{figure}
+
+Standardisation follows. The \texttt{StandardScaler} of scikit-learn fits on the training partition only and then transforms both partitions; this ordering avoids the classical data leakage from scaling on the full corpus before splitting. Finally, the training partition is balanced through the Synthetic Minority Oversampling Technique (SMOTE) \cite{chawla2002smote}. SMOTE synthesises new minority-class vectors as convex combinations of nearest neighbours in the feature space. The balanced training partition contains \num{372138} records with equal class representation.
+
+Why oversample on the training set only? A balanced test set would overstate recall and hide the deployment reality. Leaving the test set at the natural ratio keeps the reported metrics faithful to what a deployed classifier would experience.
+
+\section{Centralised Baselines}
+Two centralised baselines anchor the comparison. Logistic Regression with the \texttt{lbfgs} solver and a $1000$-iteration cap serves as the linear reference; training takes under two minutes on the target hardware. Random Forest with $200$ trees, the Gini criterion, and all available cores serves as the non-linear reference; training takes approximately seven minutes. These two models bracket the space between interpretable linear models and flexible non-linear ensembles.
+
+\section{Neural Architecture}
+A compact Multi Layer Perceptron underlies both the centralised neural experiment and every federated experiment. Holding the architecture fixed removes a confounding variable from the comparison. Table~\ref{tab:arch} specifies each layer. The network has approximately \num{9857} trainable parameters, which is light enough to train on a laptop GPU yet expressive enough for the task.
+
+\begin{table}[H]
+\centering
+\caption{Multi Layer Perceptron Architecture}
+\label{tab:arch}
+\small
+\begin{tabular}{@{} p{2.5cm} p{3.0cm} p{6.5cm} @{}}
+\toprule
+\textbf{Layer} & \textbf{Shape} & \textbf{Notes} \\
+\midrule
+Input      & $\text{None} \times 121$  & Standardised feature vector \\
+Dense 1    & $121 \to 64$              & ReLU activation \\
+Dense 2    & $64 \to 32$               & ReLU activation \\
+Dense 3    & $32 \to 1$                & Sigmoid activation \\
+Loss       & BinaryCrossentropy        & Default reduction \\
+Optimiser  & Plain SGD                 & Learning rate $0.01$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Federated Averaging Simulator}
+An in-house Federated Averaging simulator was written for three reasons. First, TensorFlow Federated (version 0.87 and earlier) pins \texttt{jaxlib==0.4.14}, which is currently yanked from PyPI - installation fails end-to-end. Second, a transparent NumPy and Keras implementation is easier to debug and to audit than the TFF trace. Third, the custom implementation admits direct inspection of intermediate quantities, which was useful when calibrating the Gaussian noise scale.
+
+Figure~\ref{fig:fedflow} visualises one communication round of Federated Averaging. Algorithm~\ref{alg:fedavg} specifies the non-private Federated Averaging loop. Each round is embarrassingly parallel across clients in principle and is simulated sequentially in the experimental code.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{fedavg_flow.png}
+\caption{Single communication round of Federated Averaging. The server broadcasts $\theta^{r-1}$, each client trains locally and returns $\delta_k$, and the server averages the deltas into the new global weights $\theta^r$.}
+\label{fig:fedflow}
+\end{figure}
+
+\begin{algorithm}[H]
+\caption{Federated Averaging}
+\label{alg:fedavg}
+\KwIn{Initial weights $\theta^0$; number of rounds $R$; client set $\mathcal{K}$; client data $\{\mathcal{D}_k\}$}
+\KwOut{Trained global weights $\theta^R$}
+\For{$r \leftarrow 1$ \KwTo $R$}{
+  Broadcast $\theta^{r-1}$ to every client $k \in \mathcal{K}$\;
+  \ForEach{$k \in \mathcal{K}$ \textbf{in parallel}}{
+    $w_k \leftarrow \theta^{r-1}$\;
+    \ForEach{local epoch}{
+      \ForEach{mini-batch $b \subset \mathcal{D}_k$}{
+        $w_k \leftarrow w_k - \eta_c \cdot \nabla_w \ell\!\left(f_{w_k}(b)\right)$\;
+      }
+    }
+    $\delta_k \leftarrow w_k - \theta^{r-1}$\;
+  }
+  $\theta^r \leftarrow \theta^{r-1} + \tfrac{1}{|\mathcal{K}|}\sum_{k} \delta_k$\;
+}
+\Return $\theta^R$
+\end{algorithm}
+
+\section{Differentially Private Federated Averaging}
+The differentially private variant adds two steps. Each client delta is clipped in $L_2$ norm to the bound $C = 1.0$, which fixes the global sensitivity of the aggregation function. Gaussian noise with standard deviation $\sigma C / N$ is added to the averaged delta on the coordinator, where $\sigma$ is the noise multiplier that controls the tradeoff. Figure~\ref{fig:dpmech} illustrates the server-side flow, and Algorithm~\ref{alg:dpfedavg} documents the full procedure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{dp_mechanism.png}
+\caption{Server-side Gaussian differential privacy mechanism. Client deltas are first clipped to the $L_2$ norm bound $C$, then averaged and perturbed with isotropic Gaussian noise scaled by $\sigma C$.}
+\label{fig:dpmech}
+\end{figure}
+
+\begin{algorithm}[H]
+\caption{Differentially Private Federated Averaging}
+\label{alg:dpfedavg}
+\KwIn{$\theta^0$; rounds $R$; client set $\mathcal{K}$; clip norm $C$; noise multiplier $\sigma$}
+\KwOut{Trained weights $\theta^R$ and cumulative privacy budget $\varepsilon$}
+Initialise Rényi accountant $\mathcal{A}$\;
+\For{$r \leftarrow 1$ \KwTo $R$}{
+  Broadcast $\theta^{r-1}$ to every $k$\;
+  \ForEach{$k \in \mathcal{K}$}{
+    Train $w_k$ on $\mathcal{D}_k$ for one local epoch starting from $\theta^{r-1}$\;
+    $\delta_k \leftarrow w_k - \theta^{r-1}$\;
+    \If{$\|\delta_k\|_2 > C$}{$\delta_k \leftarrow \delta_k \cdot C / \|\delta_k\|_2$\;}
+  }
+  $\bar{g} \leftarrow \tfrac{1}{|\mathcal{K}|} \sum_k \delta_k + \mathcal{N}\!\left(0,\, (\sigma C / |\mathcal{K}|)^2 I\right)$\;
+  $\theta^r \leftarrow \theta^{r-1} + \bar{g}$\;
+  $\mathcal{A}.\mathrm{compose}\!\left(\mathrm{GaussianDpEvent}(\sigma)\right)$\;
+}
+$\varepsilon \leftarrow \mathcal{A}.\mathrm{get\_epsilon}(\delta = 10^{-5})$\;
+\Return $\theta^R$ and $\varepsilon$
+\end{algorithm}
+
+\section{Privacy Accountant}
+Privacy is tracked through the Rényi accountant of the dp-accounting library \cite{dpaccounting2023}. After every round the \texttt{GaussianDpEvent} is composed with the running state of the accountant; at the end of training, a one-dimensional optimisation over Rényi orders $\alpha$ yields the tightest $(\varepsilon, \delta)$ bound for the composed mechanism. Equation~\ref{eq:rdpconv} of Chapter~\ref{chap:system} is the exact formula used. Every reported $\varepsilon$ in Chapter~\ref{chap:results} is a product of this accountant at $\delta = 10^{-5}$.
+
+One practical caveat deserves mention. When $\varepsilon$ exceeds $10^3$, the guarantee is loose enough that the protection is largely symbolic; the Gaussian noise still regularises training and impairs membership inference success, but the formal bound no longer speaks meaningfully. The noise sweep of Chapter~\ref{chap:results} enters that regime at $\sigma = 0.1$, and the discussion there marks the boundary explicitly.

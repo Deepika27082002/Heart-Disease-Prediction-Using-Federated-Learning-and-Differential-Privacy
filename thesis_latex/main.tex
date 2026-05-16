@@ -1,0 +1,62 @@
+% ============================================================================
+%  Privacy Preserving Federated Learning for Cardiovascular Disease Prediction
+%  LaTeX source. Compile with Tectonic:
+%      tectonic -X compile main.tex
+%  from the conda environment llm-env that ships tectonic 0.15.
+% ----------------------------------------------------------------------------
+%  Structure is intentionally split into per-chapter plain text files under
+%  chapters/ and frontmatter/ to keep revisions local. \input{} loads each
+%  file irrespective of its extension, so the .txt suffix is fine.
+% ============================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{preamble.tex}
+
+\begin{document}
+
+% Arabic page numbers from 1 through the whole thesis (no Roman front matter).
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% --- Front matter ---------------------------------------------------------
+\input{frontmatter/titlepage.txt}
+\input{frontmatter/declaration.txt}
+\input{frontmatter/acknowledgement.txt}
+\input{frontmatter/abstract.txt}
+
+\setcounter{tocdepth}{2}
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\clearpage
+\renewcommand{\listfigurename}{List of Figures}
+\listoffigures
+\clearpage
+\renewcommand{\listtablename}{List of Tables}
+\listoftables
+\clearpage
+\input{frontmatter/abbreviations.txt}
+
+\input{chapters/chapter1_introduction.txt}
+\input{chapters/chapter2_related_work.txt}
+\input{chapters/chapter3_system_model.txt}
+\input{chapters/chapter4_methodology.txt}
+\input{chapters/chapter5_experimental_setup.txt}
+\input{chapters/chapter6_results.txt}
+\input{chapters/chapter7_conclusion.txt}
+
+% --- Back matter ----------------------------------------------------------
+\renewcommand{\bibname}{References}
+\begingroup
+\footnotesize
+\let\OLDthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{
+  \OLDthebibliography{#1}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parsep}{0pt}
+  \setlength{\baselineskip}{12pt}
+}
+\bibliographystyle{ieeetr}
+\bibliography{bibliography}
+\endgroup
+
+\end{document}

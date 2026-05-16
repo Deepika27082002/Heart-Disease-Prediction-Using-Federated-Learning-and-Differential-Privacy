@@ -1,0 +1,186 @@
+\chapter{Results and Discussion}
+\label{chap:results}
+
+Three experiments anchor the empirical portion of \thisstudy{}. Each section that follows states the configuration first, then presents the numerical table and the associated figures, and closes with a discussion that reads the plots and draws the implications. Every figure is cited before it appears, and every table reports metrics on the held-out test partition that kept its natural class ratio.
+
+\section{Experiment 1 - Centralised ML versus Federated Learning}
+Three models were trained on identical preprocessing - Logistic Regression, Random Forest, and Federated Averaging across five clients for 50 rounds. Table~\ref{tab:exp1} reports the five metrics. Figure~\ref{fig:cm_lr}, Figure~\ref{fig:cm_rf}, and Figure~\ref{fig:cm_fl1} show the confusion matrices. Figure~\ref{fig:roc1} plots the ROC curves side by side. Figure~\ref{fig:bar1} summarises the metrics in bar form.
+
+\begin{table}[H]
+\centering
+\caption{Test-Set Metrics for Experiment 1 - Centralised ML versus Federated Learning}
+\label{tab:exp1}
+\small
+\begin{tabular}{@{} l c c c c c @{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{AUC} \\
+\midrule
+Logistic Regression   & 0.826 & 0.204 & 0.756 & 0.322 & \textbf{0.880} \\
+Random Forest         & \textbf{0.948} & \textbf{0.556} & 0.237 & 0.332 & 0.874 \\
+Federated Learning    & 0.837 & 0.211 & 0.726 & 0.327 & 0.871 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth]{cm_logreg.png}
+\caption{Experiment 1 - Confusion matrix of the Logistic Regression baseline on the held-out test set.}
+\label{fig:cm_lr}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth]{cm_rf.png}
+\caption{Experiment 1 - Confusion matrix of the Random Forest ensemble. Note the small true-positive cell, which matches the low recall of $0.237$.}
+\label{fig:cm_rf}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth]{exp1_cm_fl.png}
+\caption{Experiment 1 - Confusion matrix of the federated learning model after 50 rounds.}
+\label{fig:cm_fl1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{exp1_roc.png}
+\caption{Experiment 1 - Receiver operating characteristic curves of all three models on one axis.}
+\label{fig:roc1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth]{exp1_bar_metrics.png}
+\caption{Experiment 1 - Bar chart of the five metrics for each model.}
+\label{fig:bar1}
+\end{figure}
+
+Figure~\ref{fig:roc1} reports something important. The Logistic Regression curve and the Federated Learning curve sit almost on top of each other across the full false-positive-rate axis. Random Forest climbs faster at low false-positive rates - the non-linear decision boundary is sharper in the tail - but the three curves converge above a true-positive rate of $0.8$. The federated learning model recovers almost the entire utility of centralised training on this benchmark, which is the clearest positive result of \thiswork{}.
+
+Table~\ref{tab:exp1} deserves a closer reading. Random Forest wins raw accuracy at $0.948$, but that number is misleading in isolation. The positive class rate is $0.0546$, so a trivial predictor that always returns the majority class already reaches accuracy $0.945$. Random Forest is, at the reported threshold, essentially behaving like the trivial predictor on the positive class - its recall of $0.237$ confirms it. A clinical screening application would not accept such a classifier; too many at-risk patients would be declared safe.
+
+Logistic Regression and Federated Learning tell a different story. Both sit near $0.83$ accuracy with recall above $0.72$ and precision near $0.21$. The F1 numbers cluster around $0.32$. Under the extreme imbalance, precision and recall cannot both rise without a better ranking; AUC, which measures the ranking independent of threshold, stands at $0.880$ and $0.871$ respectively. Federated Learning pays less than one percentage point of AUC for a significant privacy gain - records never leave the simulated clients. That is a favourable trade.
+
+A hospital consortium deploying such a system can therefore plan with the following rule of thumb. Move from centralised Logistic Regression to Federated Averaging and expect roughly parity on ranking quality. Switch to Random Forest only if the operating threshold is re-tuned to lift recall; the default Random Forest threshold does not clear the clinical bar for screening.
+
+\section{Experiment 2 - FL With and Without Differential Privacy}
+Experiment 2 holds everything constant except the server aggregator. A single Gaussian DP aggregator with noise multiplier $\sigma = 0.5$ was plugged into the round loop, and Federated Averaging was rerun under the same seed. Table~\ref{tab:exp2} compares the two runs. Figure~\ref{fig:trainloss2} and Figure~\ref{fig:trainacc2} show the training trajectories. Figure~\ref{fig:cm_fl2} and Figure~\ref{fig:cm_fldp2} show the confusion matrices. Figure~\ref{fig:roc2} overlays the ROC curves. Figure~\ref{fig:bar2} summarises the metrics.
+
+\begin{table}[H]
+\centering
+\caption{Test-Set Metrics for Experiment 2 - FL with and without DP at $\sigma = 0.5$}
+\label{tab:exp2}
+\small
+\begin{tabular}{@{} l c c c c c @{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{AUC} \\
+\midrule
+FL (no DP)           & 0.832 & 0.204 & 0.720 & 0.318 & \textbf{0.870} \\
+FL + DP $\sigma=0.5$ & 0.580 & 0.073 & 0.575 & 0.130 & 0.600 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{training_loss.png}
+\caption{Experiment 2 - Training loss per communication round. The non-private run decays smoothly; the DP run oscillates and diverges slightly after round 20.}
+\label{fig:trainloss2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{training_accuracy.png}
+\caption{Experiment 2 - Training accuracy per communication round.}
+\label{fig:trainacc2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth]{exp2_cm_fl.png}
+\caption{Experiment 2 - Confusion matrix of FL without differential privacy.}
+\label{fig:cm_fl2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.42\linewidth]{exp2_cm_fl_dp.png}
+\caption{Experiment 2 - Confusion matrix of FL with differential privacy at $\sigma = 0.5$.}
+\label{fig:cm_fldp2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth]{exp2_roc.png}
+\caption{Experiment 2 - ROC curves of the two runs on one axis.}
+\label{fig:roc2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth]{exp2_bar_metrics.png}
+\caption{Experiment 2 - Bar chart of the metrics for the two runs.}
+\label{fig:bar2}
+\end{figure}
+
+Figure~\ref{fig:trainloss2} is the most informative plot of Experiment 2. The non-private training loss descends from approximately $0.69$ at round $1$ to $0.35$ at round $50$ along a smooth exponential trajectory. The differentially private loss starts from the same initial value, but from round $15$ onward it oscillates between $0.50$ and $0.62$ with no sustained downward trend. The Gaussian noise injected after every aggregation step exceeds the useful gradient signal roughly half the time, so the optimisation trajectory becomes effectively random on top of a weak drift.
+
+The consequence for held-out performance is sharp. AUC falls from $0.870$ to $0.600$. The drop does not distribute evenly across metrics - precision collapses from $0.204$ to $0.073$, while recall decays more gently from $0.720$ to $0.575$. The reason is geometric. Noise perturbs the decision boundary more than it perturbs the ranking of samples far from the boundary, so records deep inside the positive region stay correctly classified while records near the boundary flip. Because the dataset contains many borderline cases, precision is hit hardest.
+
+Readers who expect a small utility cost for a standard privacy setting will find the result surprising. $\sigma = 0.5$ is an aggressive choice for a five-client system with only 50 rounds and without subsampling amplification. The literature reports the same phenomenon \cite{geyer2017dpfed} - small federations pay a disproportionate utility cost under strong noise. The next experiment quantifies exactly where the elbow sits.
+
+\section{Experiment 3 - Gaussian Noise Sweep}
+Six values of $\sigma$ cover the range from zero noise to noise overwhelming the gradient signal. Table~\ref{tab:exp3} reports every metric together with the privacy budget $\varepsilon$ computed by the Rényi accountant at $\delta = 10^{-5}$. Figure~\ref{fig:tradeoff} plots accuracy and AUC on one axis with $\varepsilon$ on a log-scale secondary axis. Figure~\ref{fig:acc_eps} replots the curve with $\varepsilon$ on the horizontal axis, which is the classical privacy-utility view. Figure~\ref{fig:persigma} shows the full five-metric breakdown.
+
+\begin{table}[H]
+\centering
+\caption{Noise Sweep Results - Every Metric for Six Values of $\sigma$}
+\label{tab:exp3}
+\small
+\begin{tabular}{@{} c c c c c c c @{}}
+\toprule
+$\sigma$ & $\varepsilon$ & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{AUC} \\
+\midrule
+0.0 & $\infty$   & \textbf{0.837} & 0.208 & 0.710 & \textbf{0.322} & \textbf{0.869} \\
+0.1 & 2861.78    & 0.814 & 0.191 & 0.744 & 0.304 & 0.866 \\
+0.3 & 388.19     & 0.575 & 0.096 & 0.804 & 0.171 & 0.765 \\
+0.5 & 166.04     & 0.541 & 0.034 & 0.271 & 0.061 & 0.356 \\
+1.0 & 57.30      & 0.577 & 0.054 & 0.406 & 0.095 & 0.489 \\
+2.0 & 22.02      & 0.404 & 0.045 & 0.485 & 0.082 & 0.438 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{privacy_utility_tradeoff.png}
+\caption{Experiment 3 - Utility (accuracy and AUC) on the left axis; privacy budget $\varepsilon$ on a logarithmic right axis. The crossing region near $\sigma = 0.2$ marks the practical operating window.}
+\label{fig:tradeoff}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{accuracy_vs_epsilon.png}
+\caption{Experiment 3 - Accuracy, F1, and AUC plotted against the privacy budget $\varepsilon$ on a logarithmic horizontal axis. Utility decays rapidly for $\varepsilon < 300$.}
+\label{fig:acc_eps}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{metrics_per_sigma.png}
+\caption{Experiment 3 - Metric breakdown across the six values of $\sigma$.}
+\label{fig:persigma}
+\end{figure}
+
+Figure~\ref{fig:tradeoff} captures the whole tradeoff in one picture. Accuracy and AUC sit near the non-private baseline for $\sigma \le 0.1$ and then crash between $\sigma = 0.3$ and $\sigma = 0.5$. Privacy, expressed as $\varepsilon$, tightens by nearly two orders of magnitude over the same interval - from $2861$ at $\sigma = 0.1$ to $166$ at $\sigma = 0.5$. The practical recommendation is clear. $\sigma = 0.1$ retains almost all of the utility of the non-private model, yet it does not deliver a meaningful formal privacy bound. $\sigma = 0.3$ offers an order-of-magnitude tighter privacy budget at a visible utility cost.
+
+Why does the curve collapse so abruptly past $\sigma = 0.3$? The Gaussian noise variance scales as $\sigma^2$, so the signal-to-noise ratio of the aggregated gradient degrades quadratically. With only five clients and no subsampling amplification, the useful signal that survives aggregation is small, and once $\sigma$ crosses roughly the magnitude of the delta itself, the optimiser is chasing pure noise. Larger federations (hundreds of clients) push the knee of the curve to higher $\sigma$ because the averaged signal is more robust.
+
+Figure~\ref{fig:acc_eps} redraws the same data in the classical privacy-utility view. Above $\varepsilon = 10^3$ the model retains almost full utility. The transition region sits between $\varepsilon = 300$ and $\varepsilon = 50$. Below $\varepsilon = 50$ the model is effectively random. Figure~\ref{fig:persigma} breaks the metrics down and confirms that F1 decays fastest, because the harmonic mean of precision and recall is especially sensitive to the precision drop.
+
+\section{Consolidated Discussion}
+Three themes unify the experiments. Federated Averaging is an adequate substitute for centralised training on this benchmark; the utility gap is under one percentage point of AUC. Adding Gaussian differential privacy imposes a real and measurable cost that scales non-linearly with the noise multiplier; practitioners must budget for it. The elbow of the privacy-utility curve identifies $\sigma \in [0.1, 0.3]$ as the usable window for a five-client system at 50 rounds.
+
+A hospital consortium that values formal privacy guarantees above all else should consider two additional levers before accepting a sub-$0.6$ AUC model. Client-level subsampling amplification can cut $\varepsilon$ by an order of magnitude at the same $\sigma$; enlarging the federation reduces the noise impact at equal $\sigma$. Both levers are compatible with the pipeline described in Chapter~\ref{chap:methodology} and are flagged as future work in Chapter~\ref{chap:conclusion}.

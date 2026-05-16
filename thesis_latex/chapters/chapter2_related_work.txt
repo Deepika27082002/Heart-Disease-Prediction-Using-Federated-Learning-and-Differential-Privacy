@@ -1,0 +1,49 @@
+\chapter{Related Work}
+\label{chap:related}
+
+Three research threads meet in this dissertation - machine learning for heart disease prediction, federated learning as a distributed training paradigm, and differential privacy as a formal leakage bound. This chapter reads each thread in turn, then pulls them together into a gap analysis that frames the experiments of Chapter~\ref{chap:results}.
+
+\section{Machine Learning for Heart Disease Prediction}
+Logistic Regression has been the workhorse of heart disease epidemiology since the Framingham Heart Study released its first multivariable risk score in 1976. The SCORE chart of the European Society of Cardiology, calibrated on a twelve-country cohort of more than \num{205000} participants, refined the approach two decades later. Clinicians prefer Logistic Regression because the coefficients map directly to odds ratios; an epidemiologist can read a trained model without a machine learning textbook in hand.
+
+Tree-based ensembles narrowed the utility gap only recently. Alaa and van der Schaar reported an area under curve of $0.774$ on the UK Biobank ten-year heart disease outcome task \cite{alaa2019cvd}, using the AutoPrognosis AutoML pipeline across \num{423604} participants. Khan and Algarni compared seven classifiers on a heart disease cohort similar to the one analysed here \cite{khan2020heart} and found that gradient-boosted ensembles calibrate better than linear models once the positive class is oversampled. A theme cuts across both studies - the data are pooled in a single database before training, and the question of how a multi-institutional version might be trained receives no attention.
+
+\section{Federated Learning Foundations}
+Federated Averaging \cite{mcmahan2017fedavg} is the starting point for almost every applied study in this area. Each of $N$ clients performs one or more local epochs of stochastic gradient descent on its private partition $\mathcal{D}_k$, transmits only the post-training weight vector (or equivalently the delta), and the server averages the received vectors into a new global state. The algorithm survives noisy channels and occasional client drop-outs, and it has powered Google Gboard's next-word predictor across hundreds of millions of Android devices since 2018 \cite{bonawitz2019scale}.
+
+Medical applications arrived quickly. Rieke and co-authors published a widely cited position paper in 2020 that named federated learning as \emph{the future of digital health} \cite{rieke2020future}. NVIDIA Clara demonstrated federated training of a chest radiograph classifier across 20 hospitals during the COVID-19 response and reported parity with centralised training \cite{dayan2021federated}. The Federated Tumour Segmentation Initiative aggregated 71 institutions to train a brain tumour segmentation model without any single scan leaving its originating site. These deployments settled a question that had been open a decade earlier - federated learning works at hospital scale.
+
+Not everything in the algorithmic landscape is rosy. Non-IID client data is the dominant pain point. FedProx \cite{li2020fedprox} adds a proximal regulariser on the local objective to limit client drift. SCAFFOLD introduces control variates to correct the variance induced by heterogeneous clients. FedNova normalises the number of local epochs so that clients with more data do not dominate the aggregate. None of these variants is silver bullet. The IID assumption adopted in \thiswork{} allows a clean attribution of observed differences to the privacy mechanism and is consistent with the controlled experimental protocol.
+
+\section{Differential Privacy in Deep Learning}
+Dwork's definition of $(\varepsilon, \delta)$-differential privacy \cite{dwork2014dp} bounds the multiplicative influence of any single record on the output of a computation. Abadi and colleagues ported the definition to deep learning in 2016 through DP-SGD \cite{abadi2016dpsgd}, which combines per-example gradient clipping with Gaussian noise addition and introduces the moments accountant for tight composition tracking. The moments accountant was superseded in 2017 by Mironov's Rényi accountant \cite{mironov2017rdp}, which yields tighter bounds under repeated composition of the Gaussian mechanism and converts back to $(\varepsilon, \delta)$ through a simple one-dimensional optimisation.
+
+Client-level differential privacy in federated settings appeared in two influential papers. McMahan and co-authors extended DP-SGD to user-level granularity for recurrent language models in 2018 \cite{mcmahan2018dpuser}, bounding the influence of an entire user rather than a single training example. Geyer, Klein, and Nabi applied the same idea to tabular medical data in 2017 \cite{geyer2017dpfed} and noted that the utility loss depends sharply on the chosen noise multiplier - their observation motivates the full $\sigma$ sweep reported in Chapter~\ref{chap:results}.
+
+The dp-accounting library \cite{dpaccounting2023} released by Google Research in 2023 standardised the Rényi accountant as a reusable Python package. Truex and colleagues proposed LDP-Fed \cite{truex2020ldpfed} as a local differential privacy alternative in which the noise is injected on the client side before any update is transmitted; such a design trades tighter privacy against a proportionally larger utility hit. Wang, Balle, and Kasiviswanathan proved the subsampled Rényi privacy amplification theorem in 2019 \cite{wang2019subsampled}, which is the lever behind the order-of-magnitude reductions in $\varepsilon$ reported by recent large-scale deployments.
+
+\section{Summary and Research Gap}
+Table~\ref{tab:related} consolidates the reviewed contributions. Three observations emerge. The centralised heart disease studies do not consider any form of privacy protection. The federated studies rarely cross-compare against the centralised upper bound on the same corpus. The differentially private studies report a single $(\varepsilon, \sigma)$ point rather than a curve. \thiswork{} closes all three gaps simultaneously through one reproducible pipeline on the heart disease dataset.
+
+\begin{table}[H]
+\centering
+\caption{Representative Prior Work and the Gap Addressed Here}
+\label{tab:related}
+\small
+\begin{tabular}{@{} p{2.6cm} p{2.8cm} p{2.3cm} p{6.0cm} @{}}
+\toprule
+\textbf{Reference} & \textbf{Dataset} & \textbf{Privacy Model} & \textbf{Key Finding} \\
+\midrule
+Alaa 2019 \cite{alaa2019cvd}      & UK Biobank tabular         & None                   & AutoPrognosis ensemble reaches AUC $0.774$ on 10-year heart disease risk. \\
+Khan 2020 \cite{khan2020heart}    & Heart disease tabular      & None                   & Tree ensembles outperform linear models after minority oversampling. \\
+McMahan 2017 \cite{mcmahan2017fedavg} & Shakespeare, CIFAR-10 & None                   & FedAvg matches centralised training under IID data. \\
+Rieke 2020 \cite{rieke2020future} & Medical imaging survey     & None                   & Federated learning identified as future of digital health. \\
+Abadi 2016 \cite{abadi2016dpsgd}  & MNIST, CIFAR-10            & DP-SGD, Gaussian       & Reaches $\varepsilon = 8$ at acceptable accuracy. \\
+McMahan 2018 \cite{mcmahan2018dpuser} & LSTM language model    & User-level DP          & User-level privacy achievable at production scale. \\
+Geyer 2017 \cite{geyer2017dpfed}  & Medical tabular            & Client-level DP        & Utility drop depends sharply on $\sigma$. \\
+\textbf{This Work}                & Heart disease tabular      & Server-side Gaussian   & Six-point $\sigma$ sweep with R\'enyi $\varepsilon$ on one benchmark. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The observation that no prior study combines a reproducible side-by-side comparison of centralised ML, FL, and DP-FL on the heart disease dataset drives the experimental design reported next. A narrow gap in principle, the practical implications are substantial - no single reference tells a hospital deploying federated heart disease screening what to expect on accuracy when Gaussian noise is switched on. \thiswork{} fills that gap.

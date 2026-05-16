@@ -1,0 +1,19 @@
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+\thispagestyle{plain}
+
+\vspace{0.5cm}
+
+I am grateful to the Department of Computer Science \& Engineering, NIT Jamshedpur, for allowing me to execute this project, which is an integral part of the curriculum in the M.Tech program at NIT Jamshedpur.
+
+\vspace{0.4cm}
+
+I express my deepest gratitude and indebtedness to my project guide Dr. Dinesh Kumar for introducing the present topic and for their inspiring guidance, constructive criticism, and valuable suggestions throughout this project work.
+
+\vspace{1.2cm}
+
+\noindent
+\textbf{DEEPIKA YADAV}\\
+(2024PGCSDS04)
+
+\clearpage

@@ -1,0 +1,12 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Patient records are sensitive. Hospitals guard them under HIPAA in the United States and under GDPR across the European Union, and any analytics pipeline that demands raw data pooling runs into immediate legal friction. Federated learning offers a different bargain - raw examples stay on the originating node and only weight updates travel across the network - yet the updates are themselves leakable through gradient inversion and membership inference attacks documented since 2019.
+
+An empirical comparison across three paradigms is presented on the heart disease dataset. The corpus contains \num{246022} de-identified records and 39 predictors after removal of incomplete rows, with a positive class rate of \num{0.0546}. Three models are trained - a Logistic Regression baseline, a Random Forest ensemble with 200 trees, and a five-client Federated Averaging simulator that runs for 50 communication rounds on an identical Multi Layer Perceptron architecture. Class imbalance is corrected through SMOTE applied strictly to the training partition. Differential privacy enters through a server-side Gaussian aggregator that clips every client weight delta to an $L_2$ norm bound $C = 1.0$ and then adds calibrated noise. A systematic sweep across six noise levels spanning $\sigma \in \{0.0, 0.1, 0.3, 0.5, 1.0, 2.0\}$ quantifies the privacy-utility curve, and $\varepsilon$ is reported at $\delta = 10^{-5}$ through the Rényi accountant of Mironov (2017).
+
+Federated Averaging reaches an AUC of $0.871$, within one percentage point of centralised Logistic Regression at $0.880$. Adding Gaussian noise at $\sigma = 0.5$ reduces AUC to $0.600$. The sweep locates the usable operating window at $\sigma \in [0.1, 0.3]$, beyond which the classifier collapses toward random guessing. The engineering contribution is a self-contained open source pipeline - written in TensorFlow 2.15 and scikit-learn 1.7 - that reproduces every reported number through a single command line invocation, and that replaces TensorFlow Federated (currently uninstallable through a yanked \texttt{jaxlib} pin) with a transparent custom FedAvg simulator.
+
+\noindent\textit{Keywords - Federated Learning, Differential Privacy, Gaussian Mechanism, R\'enyi Accountant, Heart Disease Prediction, Heart Disease Dataset.}
+
+\clearpage

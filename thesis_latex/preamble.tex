@@ -1,0 +1,81 @@
+% --- Typography ----------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}     % Times-like body + math
+\usepackage{microtype}
+\usepackage[english]{babel}
+
+% --- Page geometry ---------------------------------------------------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3.0cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing                       % 1.5 line spacing per the guide
+
+% --- Paragraphs ------------------------------------------------------------
+\setlength{\parskip}{0.15em}
+\setlength{\parindent}{1.4em}
+
+% Tighter float spacing so embedded figures do not eject content to a new page
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\usepackage{ragged2e}
+\let\raggedright\RaggedRight          % justified without hyphenation warnings
+\usepackage[none]{hyphenat}
+
+% --- Graphics, tables, algorithms -----------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{caption}
+\captionsetup{font={small,bf},justification=centering,labelsep=space}
+
+% Algorithms rendered without vertical lines per Writing Instruction 7
+\usepackage[ruled,linesnumbered,noend]{algorithm2e}
+\SetAlCapFnt{\small\bfseries}
+\SetAlCapNameFnt{\small}
+\SetAlFnt{\small}
+
+% --- Mathematics -----------------------------------------------------------
+% Note. newtxmath already pulls in the AMS math symbol fonts, so amssymb
+% must NOT be loaded separately (it redefines \Bbbk and errors out).
+\usepackage{amsmath}
+
+% --- Section titles with Microsoft-style headings -------------------------
+\usepackage[explicit]{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{HeadingBlue}}
+  {\chaptertitlename\ \thechapter}{10pt}{\LARGE #1}
+\titlespacing*{\chapter}{0pt}{-30pt}{16pt}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{HeadingBlue}}{\thesection}{1em}{#1}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{HeadingBlue}}{\thesubsection}{1em}{#1}
+
+% --- Colours ---------------------------------------------------------------
+\usepackage{xcolor}
+\definecolor{HeadingBlue}{RGB}{31,58,104}
+
+% --- Hyperlinks ------------------------------------------------------------
+\usepackage[hidelinks,bookmarks=true,bookmarksnumbered=true]{hyperref}
+
+% --- Misc ------------------------------------------------------------------
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{siunitx}
+\sisetup{detect-all,group-separator={,}}
+
+% --- Header / footer -------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Avoid the word 'we' by providing an alias macro that expands to 'the author'
+\newcommand{\thiswork}{this work}
+\newcommand{\thisstudy}{this study}

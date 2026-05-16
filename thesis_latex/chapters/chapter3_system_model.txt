@@ -1,0 +1,67 @@
+\chapter{System Model and Problem Formulation}
+\label{chap:system}
+
+Chapter~\ref{chap:intro} established the motivation. Chapter~\ref{chap:related} mapped the prior art. This chapter builds the formal scaffolding - the system model is described first, then the problem statement is written down, and the full mathematical formulation closes the chapter.
+
+\section{System Model}
+A coordinator and a fixed cohort of clients define the system. Let $N$ denote the number of participating clients. For the experiments reported in Chapter~\ref{chap:results}, $N = 5$. Each client $k \in \{1, \ldots, N\}$ owns a partition $\mathcal{D}_k \subset \mathcal{D}_{\text{train}}$ of the training corpus and never exports any raw record to the coordinator. The coordinator owns only the current global weight vector $\theta^r$ at round $r$ and the aggregation logic. A neutral channel, whether HTTPS, gRPC, or a purpose-built research simulator, carries updates and broadcasts in both directions.
+
+Communication proceeds in discrete rounds. Figure~\ref{fig:arch} shows the overall architecture. At the start of round $r + 1$, the coordinator broadcasts $\theta^r$ to every client; each client runs a fixed amount of local stochastic gradient descent on $\mathcal{D}_k$ and replies with the weight delta $\delta_k^{r+1} = \theta^r_k - \theta^r$; the coordinator aggregates those deltas and updates the global state.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\linewidth]{architecture.png}
+\caption{High-level federated learning architecture with five clients. Red arrows carry client updates $\delta_k$ to the server; green arrows broadcast the current global weights $\theta$ back to the clients.}
+\label{fig:arch}
+\end{figure}
+
+\section{Problem Statement}
+Let $\mathcal{D} = \bigcup_{k=1}^{N} \mathcal{D}_k$ be the complete training corpus and let the target $y \in \{0, 1\}$ encode the lifetime occurrence of a heart attack. A model $f_\theta : \mathbb{R}^{121} \to [0, 1]$, parameterised by $\theta$, predicts the probability of the positive class for a feature vector $x$. The empirical risk minimisation objective is written in equation~\ref{eq:objective}. No client record ever reaches the server during the optimisation.
+
+\begin{equation}
+\min_{\theta} \; \mathcal{L}(\theta) = \frac{1}{|\mathcal{D}|} \sum_{k = 1}^{N} \sum_{(x, y) \in \mathcal{D}_k} \ell\!\left(f_\theta(x),\, y\right)
+\label{eq:objective}
+\end{equation}
+
+The loss $\ell$ is the binary cross-entropy of equation~\ref{eq:bce} - standard for binary classification, numerically stable once the sigmoid output is clipped away from $0$ and $1$, and readily compatible with the TensorFlow \texttt{BinaryCrossentropy} class.
+
+\begin{equation}
+\ell(\hat{y}, y) = -\, \big[ y \log \hat{y} \,+\, (1 - y) \log (1 - \hat{y}) \big]
+\label{eq:bce}
+\end{equation}
+
+The privacy requirement states that the joint view of all quantities transmitted across the network - that is, every $\delta_k^r$ and every broadcast $\theta^r$ - must not measurably change whether a specific client record is present or absent in $\mathcal{D}_k$. Formally, the server-side aggregation operator satisfies $(\varepsilon, \delta)$-differential privacy with $\delta$ fixed at $10^{-5}$ and $\varepsilon$ determined by the Rényi accountant after $R$ composition steps.
+
+\section{Problem Formulation}
+The optimisation unrolls across $R = 50$ rounds. Equation~\ref{eq:update} describes one round in the privacy-free regime; equation~\ref{eq:dpupdate} adds the Gaussian mechanism.
+
+Each client $k$ starts round $r$ with the broadcast weights $\theta^{r-1}$, trains for one local epoch of SGD with learning rate $\eta_c = 0.01$ and batch size $256$ on $\mathcal{D}_k$, and computes its delta $\delta_k^r = \theta_k^{r,\text{local}} - \theta^{r-1}$. The coordinator averages the received deltas with equal weights.
+
+\begin{equation}
+\theta^{r} \;=\; \theta^{r-1} \,+\, \frac{1}{N} \sum_{k=1}^{N} \delta_k^r
+\label{eq:update}
+\end{equation}
+
+Under differential privacy, each delta is clipped to an $L_2$ norm bound $C = 1.0$ before aggregation and the averaged update is perturbed by isotropic Gaussian noise scaled by $\sigma$ and $C$. Equation~\ref{eq:dpupdate} captures the combined step.
+
+\begin{equation}
+\theta^{r} \;=\; \theta^{r-1} \,+\, \frac{1}{N}\!\left( \sum_{k=1}^{N} \mathrm{clip}\!\left(\delta_k^r,\, C\right) \,+\, \mathcal{N}\!\left(0,\, (\sigma C)^2 I\right) \right)
+\label{eq:dpupdate}
+\end{equation}
+
+The $\mathrm{clip}$ operator in equation~\ref{eq:clip} rescales a vector whose norm exceeds $C$ onto the $L_2$-ball of radius $C$ and leaves shorter vectors untouched. Clipping bounds the sensitivity of the aggregation function, which is the technical prerequisite for the Gaussian mechanism to provide a meaningful privacy guarantee.
+
+\begin{equation}
+\mathrm{clip}(v,\, C) \;=\; v \cdot \min\!\left(1,\; \frac{C}{\|v\|_2 + 10^{-12}}\right)
+\label{eq:clip}
+\end{equation}
+
+Composition across rounds is tracked by the Rényi Differential Privacy accountant of Mironov (2017). The accountant maintains the Rényi divergence bound $\varepsilon_{\mathrm{RDP}}(\alpha)$ across orders $\alpha > 1$, and the final $(\varepsilon, \delta)$ conversion follows equation~\ref{eq:rdpconv}. No subsampling amplification applies here because every client participates in every round.
+
+\begin{equation}
+\varepsilon(\delta) \;=\; \min_{\alpha > 1} \left( \varepsilon_{\mathrm{RDP}}(\alpha) \,+\, \frac{\log(1 / \delta)}{\alpha - 1} \right)
+\label{eq:rdpconv}
+\end{equation}
+
+\section{Threat Model}
+The threat model names an honest-but-curious coordinator as the primary adversary. Such a coordinator executes the aggregation protocol faithfully, yet stores every $\delta_k^r$ for later analysis and applies gradient inversion or membership inference techniques to the stored records. A passive network eavesdropper is equivalent in effect because the eavesdropper observes the same wire traffic. Active adversaries - clients that submit poisoned updates, or coordinators that deviate from the protocol - fall outside the scope of \thisstudy{} and are left for future work in Chapter~\ref{chap:conclusion}.

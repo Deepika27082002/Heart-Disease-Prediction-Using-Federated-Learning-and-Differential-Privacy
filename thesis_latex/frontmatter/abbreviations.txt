@@ -1,0 +1,30 @@
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+
+\begin{center}
+\begin{tabular}{@{} p{3.1cm} p{10.5cm} @{}}
+\toprule
+\textbf{Abbreviation} & \textbf{Expansion} \\
+\midrule
+AUC    & Area Under the Receiver Operating Characteristic Curve \\
+DP     & Differential Privacy \\
+DP-SGD & Differentially Private Stochastic Gradient Descent \\
+FedAvg & Federated Averaging \\
+FL     & Federated Learning \\
+GDPR   & General Data Protection Regulation \\
+HIPAA  & Health Insurance Portability and Accountability Act \\
+IID    & Independent and Identically Distributed \\
+LR     & Logistic Regression \\
+MLP    & Multi Layer Perceptron \\
+RDP    & R\'enyi Differential Privacy \\
+RF     & Random Forest \\
+ROC    & Receiver Operating Characteristic \\
+SGD    & Stochastic Gradient Descent \\
+SMOTE  & Synthetic Minority Oversampling Technique \\
+TF     & TensorFlow \\
+TFF    & TensorFlow Federated \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage

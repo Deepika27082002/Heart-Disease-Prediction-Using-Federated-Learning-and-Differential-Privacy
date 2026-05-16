@@ -1,0 +1,65 @@
+% Title page laid out in the NIT Jamshedpur format used by Monali Saha.
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+
+\vspace*{0.4cm}
+{\large\bfseries Privacy Preserving Federated Learning for Heart Disease Prediction Using Differential Privacy\par}
+
+\vspace{0.8cm}
+{\itshape Dissertation submitted in partial fulfilment of the requirements for the award of the\par}
+
+\vspace{0.4cm}
+{\itshape Degree\par}
+
+\vspace{0.2cm}
+{\itshape of\par}
+
+\vspace{0.4cm}
+{\bfseries Master of Technology\par}
+
+\vspace{0.3cm}
+{\itshape in\par}
+
+\vspace{0.3cm}
+{\bfseries Data Science\par}
+
+\vspace{0.3cm}
+{\bfseries Department of Computer Science \& Engineering\par}
+
+\vspace{0.5cm}
+{\itshape by\par}
+
+\vspace{0.4cm}
+{\bfseries\MakeUppercase{Deepika Yadav}\par}
+
+\vspace{0.1cm}
+(2024PGCSDS04)\par
+
+\vspace{0.3cm}
+{\itshape Under the guidance\par}
+
+\vspace{0.2cm}
+{\itshape of\par}
+
+\vspace{0.4cm}
+{\bfseries Dr. DINESH KUMAR\par}
+
+\vspace{0.1cm}
+(Assistant Professor)\par
+
+\vspace{0.6cm}
+\includegraphics[width=2.2cm]{nit_logo_large.png}
+
+\vfill
+{DEPARTMENT OF COMPUTER SCIENCE \& ENGINEERING\par}
+\vspace{0.2cm}
+{NATIONAL INSTITUTE OF TECHNOLOGY\par}
+\vspace{0.2cm}
+{JAMSHEDPUR\par}
+\vspace{0.2cm}
+{JUNE 2026\par}
+
+\end{center}
+\end{titlepage}
+\clearpage

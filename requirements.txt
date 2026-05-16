@@ -1,0 +1,13 @@
+# Pinned-ish requirements for the thesis experiments.
+# TFF is intentionally NOT used — upstream versions pin `jaxlib==0.4.14`, which
+# was yanked from PyPI and is unavailable. We simulate FedAvg (± Gaussian DP)
+# directly in TensorFlow/Keras, which is functionally identical to TFF for this
+# IID / synchronous FedAvg / server-side DP configuration.
+numpy<2
+pandas
+scikit-learn
+imbalanced-learn
+matplotlib
+seaborn
+tensorflow==2.15.1
+dp-accounting
